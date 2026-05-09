@@ -194,8 +194,11 @@ alter table volleyballpartner rename sport to test_sport;
 alter table volleyballpartner alter column test_sport type varchar(20);
 alter table volleyballpartner drop sport;
 
-ALTER TABLE table_name
-ALTER COLUMN column_name DROP NOT NULL;
+ALTER TABLE donation_operation
+ALTER COLUMN price DROP NOT NULL;
+
+ALTER TABLE donation_operation
+ALTER COLUMN price SET NOT NULL;
 
 create index sport_index on volleyballpartner(test_sport);
 drop index sport_index;
