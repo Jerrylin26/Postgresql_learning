@@ -56,3 +56,49 @@ SELECT 1 - (embedding <=> '[1, 1, 0.1]') AS cosine_similarity FROM pgvector;
 
 # create index
 CREATE INDEX ON pgvector USING hnsw (embedding vector_cosine_ops);
+
+
+# table 分層架構
+CREATE TABLE pgvector (
+    id BIGSERIAL PRIMARY KEY,
+
+    -- 外部文件 id (例如 s3 key / uuid)
+    document_uuid UUID NOT NULL UNIQUE,
+
+    title TEXT,
+    file_name TEXT NOT NULL,
+
+    source_type TEXT, 
+    -- pdf / ppt / website
+
+    file_path TEXT,
+    uploaded_by TEXT,
+
+    total_pages INT,
+    total_chunks INT,
+
+    metadata JSONB,
+
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE pgvector_chunks (
+    id BIGSERIAL PRIMARY KEY,
+
+    document_id BIGINT NOT NULL REFERENCES pgvector(id),
+
+    chunk_index INT NOT NULL,
+
+    page_number INT,
+
+    content TEXT NOT NULL,
+
+    embedding VECTOR(768) NOT NULL,
+
+    token_count INT,
+
+    metadata JSONB,
+
+    created_at TIMESTAMP DEFAULT NOW()
+);
